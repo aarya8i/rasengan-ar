@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#000814" />
+<title>螺旋丸 · Rasengan AR</title>
+<meta name="description" content="A hand-tracked Rasengan chakra simulation. Open your palm to summon energy." />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ───────────── BACKDROP LAYERS ───────────── -->
+  <div class="bg-layer bg-gradient"></div>
+  <canvas id="bgCanvas" class="bg-layer"></canvas>
+  <div class="bg-layer bg-fog"></div>
+  <div class="bg-layer bg-vignette"></div>
+  <div class="bg-layer bg-grain"></div>
+
+  <!-- ───────────── VIDEO + MAIN CANVAS ───────────── -->
+  <video id="cam" playsinline muted></video>
+  <canvas id="fx"></canvas>
+
+  <!-- ───────────── HUD ───────────── -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="kanji">螺旋丸</span>
+      <div class="brand-meta">
+        <div class="brand-title">RASENGAN · AR</div>
+        <div class="brand-sub">CHAKRA SIMULATION v1.0</div>
+      </div>
+    </div>
+    <div class="hud-stats">
+      <div class="stat">
+        <span class="stat-label">FPS</span>
+        <span class="stat-value" id="fps">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">HANDS</span>
+        <span class="stat-value" id="handCount">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">STABILITY</span>
+        <span class="stat-value" id="stab">0%</span>
+      </div>
+    </div>
+  </header>
+
+  <aside class="hud-side">
+    <div class="panel">
+      <div class="panel-title">
+        <span class="dot"></span> CHAKRA LEVEL
+      </div>
+      <div class="chakra-bar">
+        <div class="chakra-fill" id="chakraFill"></div>
+        <div class="chakra-ticks"></div>
+      </div>
+      <div class="chakra-pct" id="chakraPct">0%</div>
+    </div>
+    <div class="panel small">
+      <div class="kv"><span>状態</span><b id="stateLabel">DORMANT</b></div>
+      <div class="kv"><span>速度</span><b id="velLabel">0.00</b></div>
+      <div class="kv"><span>回転</span><b id="rotLabel">0°</b></div>
+    </div>
+  </aside>
+
+  <!-- ───────────── INTRO / PERMISSION ───────────── -->
+  <div id="intro" class="intro">
+    <div class="intro-card">
+      <div class="intro-seal">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <radialGradient id="sealGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#9be3ff"/>
+              <stop offset="60%" stop-color="#1aa6ff"/>
+              <stop offset="100%" stop-color="#022b45"/>
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="42" fill="url(#sealGrad)" opacity="0.85"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#9be3ff" stroke-width="1.2" opacity="0.9"/>
+          <circle cx="50" cy="50" r="30" fill="none" stroke="#cdeeff" stroke-width="0.6" stroke-dasharray="2 3"/>
+          <text x="50" y="58" text-anchor="middle" font-family="serif" font-size="26" fill="#001b2e" font-weight="700">螺</text>
+        </svg>
+      </div>
+      <h1>螺旋丸<span>Rasengan</span></h1>
+      <p class="tagline">Open your palm. Forge the chakra.</p>
+      <ul class="hints">
+        <li><kbd>✋</kbd> Open hand → summon &amp; grow</li>
+        <li><kbd>✊</kbd> Close fist → dissipate</li>
+        <li><kbd>🙌</kbd> Two hands → combined Rasengan</li>
+        <li><kbd>↻</kbd> Rotate hand → spin the vortex</li>
+      </ul>
+      <button id="startBtn" class="start-btn">
+        <span>ENGAGE CAMERA</span>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <div class="legal">Camera stays on-device. Nothing is uploaded.</div>
+    </div>
+  </div>
+
+  <!-- ───────────── LOADING ───────────── -->
+  <div id="loading" class="loading hidden">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Channelling chakra…</div>
+  </div>
+
+  <!-- ───────────── ERROR ───────────── -->
+  <div id="errorBox" class="error-box hidden">
+    <div class="error-card">
+      <h3>Camera unavailable</h3>
+      <p id="errMsg">We couldn't access your camera. Check browser permissions and reload.</p>
+      <button onclick="location.reload()">RETRY</button>
+    </div>
+  </div>
+
+  <!-- ───────────── LIBS ───────────── -->
+  <!-- MediaPipe Hands -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js" crossorigin="anonymous"></script>
+
+  <!-- App -->
+  <script src="app.js"></script>
+</body>
+</html>
